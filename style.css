@@ -73,3 +73,13 @@ nav{display:flex}nav a{padding:10px 12px;min-height:44px;text-decoration:none;fo
 button:disabled{opacity:.4;cursor:default}
 #snd{position:fixed;inset:auto 12px 12px;margin:auto;max-width:440px;z-index:20;background:var(--paper);border:2px solid var(--ink);border-radius:22px;padding:20px;display:grid;gap:12px}#snd label{display:flex;gap:12px;align-items:center;font-weight:600}
 #snd{max-height:calc(100% - 24px);overflow:auto}#sndS{overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+ol,ul{padding-left:1.3em;margin:14px 0 0;max-width:62ch}li{margin:6px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px clamp(24px,5vw,72px);align-items:center}
+.cal{background:var(--bg);border-radius:22px;padding:24px;display:grid;gap:16px}.cal p{font-weight:700;font-size:19px;line-height:1.35}
+.rut{margin-top:20px;border-top:2px solid var(--ink)}.rut a{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:16px;align-items:center;min-height:68px;border-bottom:1px solid var(--line);text-decoration:none}.rut b{font:800 22px/1.15 Gabarito,sans-serif}.rut em{font-style:normal;font-weight:700}.rut .ok{opacity:.6}.rut a:hover b{color:var(--r)}
+.hands{display:flex;gap:20px;justify-content:center}.hands svg{width:100%;max-height:230px}figure{margin:0;flex:1;max-width:190px;text-align:center;font-weight:600}
+.weeks{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:26px 20px;margin-top:22px}.weeks>div{display:grid;gap:4px;align-content:start}.weeks b{font:800 22px/1.15 Gabarito,sans-serif}.weeks span{font-size:15px}.bar{height:10px;background:var(--deep);border-radius:5px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--r)}
+#coach{min-height:34px;display:flex;flex-wrap:wrap;gap:2px 28px;justify-content:center;padding:2px 12px;font-size:18px}#coach .cR b{color:var(--r)}#coach .cL b{color:var(--l)}
+.k.mid::before{content:"";width:9px;height:9px;border-radius:50%;background:#a3213f;margin-bottom:3px}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}.rut a{grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:10px 0}.rut span{grid-column:1/-1}#top nav a{padding:10px 7px;font-size:15px}#coach{font-size:16px}}
+@media(max-height:480px){#coach{min-height:26px;font-size:15px}}
