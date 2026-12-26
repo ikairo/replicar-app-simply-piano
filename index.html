@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marfil, clases de piano</title>
+<meta name="claude:search" content="Marfil is an interactive piano learning app in Spanish: 22 step-by-step lessons, 16 public domain pieces, a sight-reading and ear trainer, and free play. The player scrolls sheet music or falling notes, waits for the right note, and listens to a real piano through the microphone, or takes touch and computer keys. Pink ground, large piano keyboard, blue right hand and red left hand. Piano tutor, piano lessons app, note trainer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;800&family=Figtree:wght@400;600;700&family=Noto+Music&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<header id="top"><a class="logo" href="#inicio">Marfil</a>
+<nav aria-label="Secciones"><a href="#camino">Camino</a><a href="#canciones">Canciones</a><a href="#entreno">Entreno</a><a href="#libre">Libre</a></nav>
+<claude-share></claude-share></header>
+<main id="main"></main>
+<section id="player" hidden aria-label="Práctica">
+ <div class="pbar"><button id="pExit" class="ic" aria-label="Salir"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <div class="ptitle"><b id="pTitle"></b><span id="pMode"></span></div>
+  <button id="pMic" class="chip">Micrófono</button><button id="pSet" class="chip" aria-expanded="false">Ajustes</button></div>
+ <div id="pProg"><i></i></div>
+ <div id="stage"><canvas id="cv" role="img" aria-label="Partitura"></canvas><p id="msg" role="status"></p><div id="card"></div>
+  <div id="sheet" hidden></div></div>
+ <div class="pctl"><button id="pRe" class="chip">Reiniciar</button><button id="pPlay" class="chip main">Pausa</button>
+  <label class="tempo"><span id="tempoL">100 %</span><input id="tempo" type="range" min="40" max="130" step="5" value="100" aria-label="Velocidad"></label></div>
+ <div id="pKeys"></div>
+</section>
+<script src="data.js"></script><script src="app.js"></script></body></html>
