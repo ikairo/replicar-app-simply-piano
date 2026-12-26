@@ -72,3 +72,4 @@ nav{display:flex}nav a{padding:10px 12px;min-height:44px;text-decoration:none;fo
 @media(max-height:480px){#pKeys .kb{height:92px}.pbar,.pctl{padding-block:2px}}
 button:disabled{opacity:.4;cursor:default}
 #snd{position:fixed;inset:auto 12px 12px;margin:auto;max-width:440px;z-index:20;background:var(--paper);border:2px solid var(--ink);border-radius:22px;padding:20px;display:grid;gap:12px}#snd label{display:flex;gap:12px;align-items:center;font-weight:600}
+#snd{max-height:calc(100% - 24px);overflow:auto}#sndS{overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}

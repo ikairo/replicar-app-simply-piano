@@ -7,7 +7,7 @@ const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).pad
 const css = v => { const e = document.createElement('i'); e.style.color = `var(${v})`; document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c; };
 
 // ---------- progreso ----------
-const S = {best:{}, days:{}, quiz:{}, set:{names:'es', view:'staff', labels:true, metro:true, vol:80}};
+const S = {best:{}, days:{}, quiz:{}, set:{names:'es', view:'staff', labels:true, metro:true, vol:80, eng:'web'}};
 let cloud = null, dirty = false, saveT;
 const merge = o => { if (!o) return;
   for (const [k,v] of Object.entries(o.best||{})) if (v && +v.st >= 0 && (!S.best[k] || v.acc > S.best[k].acc)) S.best[k] = {st:+v.st, acc:+v.acc};
@@ -39,9 +39,10 @@ function session() { const want = mic ? 'play-and-record' : 'playback';
   t(0,'RIFF'); v.setUint32(4,36+n,true); t(8,'WAVEfmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,8000,true); v.setUint32(28,8000,true); v.setUint16(32,1,true); v.setUint16(34,8,true); t(36,'data'); v.setUint32(40,n,true); for (let i = 0; i < n; i++) v.setUint8(44+i, 128);
   mute = new Audio(URL.createObjectURL(new Blob([v.buffer], {type:'audio/wav'}))); mute.loop = true; mute.play().catch(() => { mute = null; }); }
 // Safari desbloquea el audio al levantar el dedo, no al apoyarlo
-for (const e of ['touchend','pointerup','click','keydown']) addEventListener(e, () => { if (!ac || ac.state !== 'running') audio(); }, true);
-function sndUi() { const e = $('#sndS'); if (!e || $('#snd').hidden) return; e.textContent = ac?.state === 'running' ? 'La app está enviando sonido. Si no lo oyes, sube el volumen del dispositivo, revisa que la pestaña no esté silenciada y mira si el audio sale por unos audífonos Bluetooth.' : 'El navegador tiene el audio detenido. Toca Probar sonido.'; }
-function sndOpen() { const d = $('#snd'); d.hidden = !d.hidden; $('#vol').value = S.set.vol; sndUi(); }
+for (const e of ['touchend','pointerup','click','keydown']) addEventListener(e, () => { if (!ac || ac.state !== 'running') audio(); if (S.set.eng === 'tag') prime(); }, true);
+function sndUi() { const e = $('#sndS'); if (e && !testing) e.textContent = S.set.eng === 'tag' ? 'Usando el modo compatible.' : 'La prueba toca dos grupos de notas, cada uno con un método distinto.'; }
+let testing = false;
+function sndOpen() { const d = $('#snd'); d.hidden = !d.hidden; $('#vol').value = S.set.vol; testing = false; $('#sndQ').hidden = true; sndUi(); }
 function buf(m) { if (bufs[m]) return bufs[m];
   const sr = ac.sampleRate, f0 = 440*2**((m-69)/12), len = Math.min(4, 1.4+(100-m)/22), b = ac.createBuffer(1, sr*len|0, sr), d = b.getChannelData(0);
   const N = Math.min(12, Math.floor(8000/f0)), bright = m > 72 ? 1.5 : 1.15;
@@ -51,9 +52,24 @@ function buf(m) { if (bufs[m]) return bufs[m];
   let s = 1; for (let i = 0; i < sr*.03; i++) { d[i] += (Math.random()-.5)*.05*s; s *= .996; }
   const at = sr*.003, rel = sr*.12; for (let i = 0; i < at; i++) d[i] *= i/at; for (let i = 0; i < rel; i++) d[d.length-1-i] *= i/rel;
   return bufs[m] = b; }
-function sound(m, vel = .8, dur) { audio(); const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf(m); g.gain.value = vel*.6; s.connect(g).connect(out); s.start();
+// Motor compatible: cada nota es un WAV en un <audio>, para dispositivos donde Web Audio no se oye
+const wavs = {}, pool = []; let pi = 0, primed = false, playErr = '';
+function wav(d, sr) { const v = new DataView(new ArrayBuffer(44+d.length*2)), t = (o, x) => [...x].forEach((c,i) => v.setUint8(o+i, c.charCodeAt(0)));
+  t(0,'RIFF'); v.setUint32(4,36+d.length*2,true); t(8,'WAVEfmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); t(36,'data'); v.setUint32(40,d.length*2,true);
+  let pk = .01; for (const x of d) pk = Math.max(pk, Math.abs(x)); for (let i = 0; i < d.length; i++) v.setInt16(44+i*2, d[i]/pk*29000, true);
+  return URL.createObjectURL(new Blob([v.buffer], {type:'audio/wav'})); }
+// Safari exige que cada <audio> haya sonado una vez dentro de un toque
+function prime() { if (primed) return; primed = true; const q = wav(new Float32Array(400), 8000);
+  for (let i = 0; i < 12; i++) { const a = new Audio(q); a.preload = 'auto'; pool.push(a); a.play().catch(e => { primed = false; pool.length = 0; playErr = e.name; }); } }
+function sound2(m, vel = .8, dur) { audio(); if (!pool.length) prime(); const a = pool[pi++ % pool.length]; if (!a) return () => {};
+  const id = a._n = {}; clearInterval(a._f); a.src = wavs[m] ||= wav(buf(m).getChannelData(0), ac.sampleRate); const v0 = Math.min(1, vel*S.set.vol/85); a.volume = v0;
+  a.play().then(() => { playErr = ''; }, e => { if (e.name !== 'AbortError') playErr = e.name; });
+  const stop = () => { if (a._n !== id) return; let k = 5; clearInterval(a._f); a._f = setInterval(() => { if (a._n !== id) return; if (--k > 0) a.volume = v0*k/5; else { clearInterval(a._f); a.pause(); } }, 30); };
+  if (dur) setTimeout(stop, dur*1000); return stop; }
+function sound(m, vel = .8, dur) { if (S.set.eng === 'tag') return sound2(m, vel, dur); return sound1(m, vel, dur); }
+function sound1(m, vel = .8, dur) { audio(); const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf(m); g.gain.value = vel*.6; s.connect(g).connect(out); s.start();
   const stop = () => { g.gain.setTargetAtTime(0, ac.currentTime, .09); s.stop(ac.currentTime+.6); }; if (dur) setTimeout(stop, dur*1000); return stop; }
-function tick(hi) { audio(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = 'square'; o.frequency.value = hi ? 1900 : 1300; g.gain.setValueAtTime(.09, t); g.gain.exponentialRampToValueAtTime(.0005, t+.045); o.connect(g).connect(out); o.start(); o.stop(t+.05); }
+function tick(hi) { if (S.set.eng === 'tag') { sound2(hi ? 96 : 91, .35, .06); return; } audio(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = 'square'; o.frequency.value = hi ? 1900 : 1300; g.gain.setValueAtTime(.09, t); g.gain.exponentialRampToValueAtTime(.0005, t+.045); o.connect(g).connect(out); o.start(); o.stop(t+.05); }
 
 // ---------- teclado ----------
 const LOW = 'KeyZ KeyS KeyX KeyD KeyC KeyV KeyG KeyB KeyH KeyN KeyJ KeyM'.split(' '), HIGH = 'KeyQ Digit2 KeyW Digit3 KeyE KeyR Digit5 KeyT Digit6 KeyY Digit7 KeyU KeyI Digit9 KeyO Digit0 KeyP'.split(' ');
@@ -120,7 +136,13 @@ function heard(m) { const r = sink(m, true) || {}, el = kb?.el[m]; if (!el) retu
 const micUi = () => { const b = $('#pMic'); b.setAttribute('aria-pressed', !!mic); b.textContent = mic ? 'Escuchando' : 'Micrófono'; };
 $('#pMic').onclick = micOn;
 $('#sndB').onclick = $('#sndX').onclick = sndOpen;
-$('#sndT').onclick = () => { audio(); [60,64,67,72].forEach((m,i) => setTimeout(() => sound(m, .9, .9), i*220)); setTimeout(sndUi, 300); };
+$('#sndT').onclick = async () => { audio(); primed = pool.length > 0; prime(); testing = true; $('#sndQ').hidden = true; const t0 = ac.currentTime, wait = ms => new Promise(f => setTimeout(f, ms)), say = t => $('#sndS').textContent = t;
+  say('Primer grupo: tres notas agudas'); for (const m of [72,76,79]) { sound1(m, .9, .8); await wait(350); } await wait(900); const moved = ac.currentTime > t0+.5;
+  say('Segundo grupo: tres notas graves'); for (const m of [55,52,48]) { sound2(m, .9, .8); await wait(350); } await wait(900);
+  say('¿Qué grupo oíste?'); $('#sndQ').hidden = false; $('#sndQ').dataset.info = `Audio: ${ac.state}, reloj ${moved ? 'avanza' : 'detenido'}, ${ac.sampleRate} Hz; reproductor: ${playErr || 'sin errores'}; volumen ${S.set.vol}; ${navigator.userAgent}`; };
+$('#sndQ').onclick = e => { const k = e.target.closest('[data-h]')?.dataset.h; if (!k) return; $('#sndQ').hidden = true;
+  if (k !== 'no') { S.set.eng = k; save(); $('#sndS').textContent = k === 'tag' ? 'Listo. La app usará el modo compatible en este dispositivo.' : 'Listo. La app usará el método normal.'; }
+  else $('#sndS').textContent = 'Ningún método se oye, así que el sonido se pierde fuera de la app: volumen multimedia, pestaña o sitio silenciado, o salida a otro altavoz. Prueba también abrirla en otro navegador. Diagnóstico para enviar: '+$('#sndQ').dataset.info; };
 $('#vol').oninput = e => { S.set.vol = +e.target.value; if (out) out.gain.value = S.set.vol/85; save(); };
 
 // ---------- práctica ----------
@@ -279,5 +301,5 @@ function route() { const h = location.hash.slice(1), id = h.startsWith('p-') && 
   quiz = null; kb = null; sink = () => {}; shift = 48; const v = V[h] ? h : 'inicio'; $$('nav a').forEach(a => a.getAttribute('href') === '#'+v ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current')); V[v](); scrollTo(0,0); }
 addEventListener('hashchange', route); addEventListener('pagehide', () => { try { localStorage.marfil = JSON.stringify(S); } catch {} });
 document.fonts?.load('40px "Noto Music"', '𝄞𝄢𝄽'); route();
-window.__t = {get P() { return P; }, wanted, pitch};
+window.__t = {get P() { return P; }, get pool() { return pool; }, S, wanted, pitch};
 }
