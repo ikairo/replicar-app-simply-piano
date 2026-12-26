@@ -7,6 +7,9 @@ const la = 'A2// E3// A3// r/.', mi = 'E2// E3// G#3// r/.', elL = `r. | ${la} |
 const grR = 'A4/ B4/ C5/ D5/ E5/ C5/ E5 | D#5/ B4/ D#5 D5/ Bb4/ D5 | A4/ B4/ C5/ D5/ E5/ C5/ E5/ A5/ | G5/ E5/ C5/ E5/ G5-';
 const grL = 'A2 E3 A2 E3 | B2 F#3 Bb2 F3 | A2 E3 A2 E3 | C3 G3 C3 G3';
 const gyR = 'r F#5 A5 | G5 F#5 C#5 | B4 C#5 D5 | A4-. | F#4-. | r-. | r-. | r-.', gyL = 'G2 B3+D4- | D2 A3+C#4-';
+// Versiones de una mano (r1): sin introducción ni esperas largas, o con el bajo dentro del arpegio
+const gyR1 = 'r F#5 A5 | G5 F#5 C#5 | B4 C#5 D5 | A4-. | F#4-. | r-.';
+const prel1 = [...prel.slice(0,9), ['D4','A4','C5','D5','F#5'], ['G4','B4','D5','G5','B5']];
 
 const SONGS = [
  {id:'corderito',t:'María tenía un corderito',c:'Tradicional',n:1,beats:4,bpm:92,
@@ -51,8 +54,9 @@ const SONGS = [
   r:`E5// D#5// | ${elR} | A4/ r// B4// C5// D5// | E5/. G4// F5// E5// | D5/. F4// E5// D5// | C5/. E4// D5// C5// | B4/ r// E4// E5// D#5// | ${elR} | A4.`,
   l:`r/ | ${elL} | ${la} | C3// G3// C4// r/. | G2// G3// B3// r/. | ${la} | E2// E3// r | ${elL} | ${la}`},
  {id:'gymno',t:'Gymnopédie n.º 1 (inicio)',c:'E. Satie',n:4,beats:3,bpm:76,
-  r:`${bar(4,'r-.')} | ${gyR} | ${gyR}`,l:bar(10,gyL)},
+  r1:`${gyR1} | ${gyR1}`,r:`${bar(4,'r-.')} | ${gyR} | ${gyR}`,l:bar(10,gyL)},
  {id:'preludio',t:'Preludio en do (11 compases)',c:'J. S. Bach',n:4,beats:4,bpm:66,
+  r1:prel1.map(a=>{const x=[0,1,2,3,4,2,3,4].map(i=>a[i]+'//').join(' ');return x+' '+x}).join(' | '),
   r:prel.map(([a,b,c,d,e])=>{const x=`r/ ${c}// ${d}// ${e}// ${c}// ${d}// ${e}//`;return x+' '+x}).join(' | '),
   l:prel.map(([a,b])=>`${a}// ${b}// r. ${a}// ${b}// r.`).join(' | ')}
 ];
@@ -107,7 +111,8 @@ function parseTrack(s, hand) {
   bars.push(t - b0);
   return {notes, rests, bars, len: t};
 }
-function loadPiece(p) {
+function loadPiece(p, one) {
+  if (one && p.r && p.l) p = {...p, r: p.r1 || p.r, l: undefined};
   const R = p.r && parseTrack(p.r,'R'), L = p.l && parseTrack(p.l,'L'), beats = p.beats || 4;
   const notes = [...(R?R.notes:[]), ...(L?L.notes:[])].sort((a,b)=>a.t-b.t||a.midi-b.midi);
   const len = Math.max(R?R.len:0, L?L.len:0), pick = p.pick || 0;
