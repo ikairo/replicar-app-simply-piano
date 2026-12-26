@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="style.css"></head><body>
 <header id="top"><a class="logo" href="#inicio">Marfil</a>
 <nav aria-label="Secciones"><a href="#camino">Camino</a><a href="#canciones">Canciones</a><a href="#entreno">Entreno</a><a href="#libre">Libre</a></nav>
-<claude-share></claude-share></header>
+<button id="sndB" class="chip">Sonido</button><claude-share></claude-share></header>
 <main id="main"></main>
 <section id="player" hidden aria-label="Práctica">
  <div class="pbar"><button id="pExit" class="ic" aria-label="Salir"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
@@ -19,4 +19,6 @@
   <label class="tempo"><span id="tempoL">100 %</span><input id="tempo" type="range" min="40" max="130" step="5" value="100" aria-label="Velocidad"></label></div>
  <div id="pKeys"></div>
 </section>
+<section id="snd" hidden aria-label="Sonido"><h3>Sonido</h3><label>Volumen<input id="vol" type="range" min="0" max="100" step="5" value="80"></label>
+ <p id="sndS" role="status"></p><div class="row"><button id="sndT" class="btn">Probar sonido</button><button id="sndX" class="btn alt">Cerrar</button></div></section>
 <script src="data.js"></script><script src="app.js"></script></body></html>
